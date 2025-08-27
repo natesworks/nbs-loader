@@ -1,6 +1,22 @@
+import { base } from "./base.js";
 import { readFile, openFile, close, writeFile } from "./fs.js";
+import { Offsets } from "./offsets.js";
 
 export const malloc = new NativeFunction(Module.getExportByName("libc.so", "malloc"), "pointer", ["uint"]);
+export const stringCtor = new NativeFunction(base.add(Offsets.StringConstructor), "pointer", ["pointer", "pointer"]);
+export let yoozooManagerIsEnabled = 1;
+
+export function unload() {
+    Interceptor.detachAll();
+    Interceptor.revert(base.add(Offsets.CustomButtonButtonPressed));
+    Interceptor.revert(base.add(Offsets.LoadMSDKManager));
+}
+
+export function login() {
+    yoozooManagerIsEnabled = 0;
+    new NativeFunction(base.add(Offsets.GameStateManagerChangeState), "pointer", ["pointer", "int"])(base.add(Offsets.GameStateManagerInstance), 2);
+    new NativeFunction(base.add(Offsets.GameMainReloadGame), "pointer", ["pointer"])(base.add(Offsets.GameMainInstance));
+}
 
 export function getPackageName(): string {
     return readFile(openFile("/proc/self/cmdline")).split("\0")[0];
@@ -10,11 +26,11 @@ export function getOriginalConfigPath(): string { // i hate esbuild
     return `/storage/emulated/0/Android/data/${getPackageName()}/files/updater.json`;
 }
 
-export function getUpdaterConfigPath() : string{
+export function getUpdaterConfigPath(): string {
     return `/storage/emulated/0/Android/data/${getPackageName()}/files/updater.json`;
 }
 
-export function getScriptPath() : string{
+export function getScriptPath(): string {
     return `/storage/emulated/0/Android/data/${getPackageName()}/files/script.js`;
 }
 
@@ -105,4 +121,44 @@ export function loadScript() {
     const scriptContent = readFile(scriptFd);
     Interceptor.detachAll();
     Script.evaluate("NBS", scriptContent);
+}
+
+export function decodeString(src: NativePointer): string | null {
+    const length = src.add(4).readInt();
+    if (length >= 8) {
+        return src.add(Process.pointerSize * 2).readPointer().readUtf8String(length);
+    }
+    return src.add(Process.pointerSize * 2).readUtf8String(length);
+}
+
+export function strPtr(message: string) {
+    const charPtr = malloc(message.length + 1);
+    (Memory as any).writeUtf8String(charPtr, message);
+    return charPtr;
+}
+
+export function createStringObject(text: string) {
+    const strptr = strPtr(text);
+    const ptr = malloc(128);
+    stringCtor(ptr, strptr);
+    return ptr;
+}
+
+export function displayObjectGetXY(displayobject : NativePointer) : number[]
+{
+    let x = displayobject.add(Offsets.PosX).readFloat();
+    let y = displayobject.add(Offsets.PosY).readFloat();
+    return [x, y];
+}
+
+export function displayObjectGetX(displayobject : NativePointer) : number
+{
+    let x = displayobject.add(Offsets.PosX).readFloat();
+    return x;
+}
+
+export function displayObjectGetY(displayobject : NativePointer) : number
+{
+    let y = displayobject.add(Offsets.PosY).readFloat();
+    return y;
 }

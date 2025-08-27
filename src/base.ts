@@ -1,0 +1,1 @@
+export const base = Module.getBaseAddress("libg.so");
