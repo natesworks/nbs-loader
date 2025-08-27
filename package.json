@@ -1,0 +1,19 @@
+{
+  "name": "nbsloader",
+  "version": "1.0.0",
+  "description": "NBS Offline Loader script",
+  "private": true,
+  "main": "src/loader.ts",
+  "scripts": {
+    "prepare": "npm run build",
+    "build": "node scripts/build.js"
+  },
+  "devDependencies": {
+    "@types/frida-gum": "^18.3.1",
+    "@types/node": "^18.14.0",
+    "frida-compile": "^16.1.8"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.9"
+  }
+}
