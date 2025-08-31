@@ -25,5 +25,10 @@ export enum Offsets {
     DisplayObjectSetX = 0xa719b0,
     PosX = 28,
     PosY = 32,
-    GetMovieClipByName = 0x8d24d8
+    GetMovieClipByName = 0x8d24d8,
+    GUIGetInstance = 0xbe0dc4,
+    SettingsPopupConstructor = 0x51510c,
+    GUIShowPopup = 0x1ca930,
+    OperatorNew = 0x10a53e0,
+    GUIOpenSettingsPopup = 0x8bfbc8
 }

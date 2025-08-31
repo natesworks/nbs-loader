@@ -2,8 +2,16 @@ import { base } from "./base.js";
 import { readFile, openFile, close, writeFile } from "./fs.js";
 import { Offsets } from "./offsets.js";
 
+// too lazy to make a file for native funcs
 export const malloc = new NativeFunction(Module.getExportByName("libc.so", "malloc"), "pointer", ["uint"]);
-export const stringCtor = new NativeFunction(base.add(Offsets.StringConstructor), "pointer", ["pointer", "pointer"]);
+export const operator_new = new NativeFunction(base.add(Offsets.OperatorNew), "pointer", ["uint"]);
+
+export const StringCtor = new NativeFunction(base.add(Offsets.StringConstructor), "pointer", ["pointer", "pointer"]);
+export const GuiGetInstance = new NativeFunction(base.add(Offsets.GUIGetInstance), "pointer", []);
+export const SettingsPopupConstructor = new NativeFunction(base.add(Offsets.SettingsPopupConstructor), "pointer", ["pointer"]);
+export const GUIShowPopup = new NativeFunction(base.add(Offsets.GUIShowPopup), "pointer", ["pointer", "pointer", "int", "int", "int"]);
+export const GUIShowSettingsPopup = new NativeFunction(base.add(Offsets.GUIOpenSettingsPopup), "pointer", ["pointer"]);
+
 export let yoozooManagerIsEnabled = 1;
 
 export function unload() {
@@ -140,25 +148,22 @@ export function strPtr(message: string) {
 export function createStringObject(text: string) {
     const strptr = strPtr(text);
     const ptr = malloc(128);
-    stringCtor(ptr, strptr);
+    StringCtor(ptr, strptr);
     return ptr;
 }
 
-export function displayObjectGetXY(displayobject : NativePointer) : number[]
-{
+export function displayObjectGetXY(displayobject: NativePointer): number[] {
     let x = displayobject.add(Offsets.PosX).readFloat();
     let y = displayobject.add(Offsets.PosY).readFloat();
     return [x, y];
 }
 
-export function displayObjectGetX(displayobject : NativePointer) : number
-{
+export function displayObjectGetX(displayobject: NativePointer): number {
     let x = displayobject.add(Offsets.PosX).readFloat();
     return x;
 }
 
-export function displayObjectGetY(displayobject : NativePointer) : number
-{
+export function displayObjectGetY(displayobject: NativePointer): number {
     let y = displayobject.add(Offsets.PosY).readFloat();
     return y;
 }

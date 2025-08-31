@@ -2,7 +2,7 @@ import { base } from "./base.js";
 import { close, openFile, readFile, writeFile } from "./fs.js";
 import { closeFn, connectWithTimeout, httpBody, readAll, sendFn } from "./net.js";
 import { Offsets } from "./offsets.js";
-import { createStringObject, decodeString, displayObjectGetX, displayObjectGetXY, displayObjectGetY, getLibraryDir, getScriptPath, getUpdaterConfig, loadScript, login, unload, utf8ToBytes, yoozooManagerIsEnabled as loginScreenEnabled } from "./util.js";
+import { createStringObject, decodeString, displayObjectGetX, displayObjectGetXY, displayObjectGetY, getLibraryDir, getScriptPath, getUpdaterConfig, loadScript, login, unload, utf8ToBytes, yoozooManagerIsEnabled as loginScreenEnabled, SettingsPopupConstructor, malloc, GUIShowPopup, GuiGetInstance as GUIGetInstance, operator_new, GUIShowSettingsPopup } from "./util.js";
 
 let autoUpdate = true;
 
@@ -103,6 +103,9 @@ Interceptor.replace(base.add(Offsets.CustomButtonButtonPressed), new NativeCallb
         unload();
         loadScript();
         return button.add(124).readPointer();
+    } else if (branchButton && branchButton == button.toInt32()) {
+        GUIShowSettingsPopup(GUIGetInstance()); 
+        return button.add(124).readPointer();
     } else if (autoUpdateToggleButton && autoUpdateToggleButton == button.toInt32()) {
         autoUpdate = !autoUpdate;
         //return button.add(124).readPointer();
@@ -127,7 +130,7 @@ Interceptor.attach(base.add(Offsets.TextFieldSetText), {
             args[1] = playStr;
         }
         else if (text == "WeChat Login") {
-            const branchStr = createStringObject("Branch");
+            const branchStr = createStringObject("Settings");
             args[1] = branchStr;
         }
     }
